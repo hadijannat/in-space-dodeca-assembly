@@ -64,6 +64,15 @@ for (const file of mdFiles) {
     if (!fs.existsSync(resolved)) fail('Broken link in ' + rel + ': ' + rawTarget + ' -> ' + resolved);
   }
 
+  for (const m of prose.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const rawTarget = m[1].trim();
+    if (/^(https?:|mailto:|#)/i.test(rawTarget)) continue;
+    const targetNoHash = rawTarget.split('#')[0];
+    if (!targetNoHash) continue;
+    const resolved = path.resolve(path.dirname(file), targetNoHash);
+    if (!fs.existsSync(resolved)) fail('Broken HTML asset/link in ' + rel + ': ' + rawTarget + ' -> ' + resolved);
+  }
+
   for (const m of prose.matchAll(/`([a-z]+\d{4}[a-z0-9]+)`/g)) {
     if (!bibKeys.has(m[1])) fail('Unknown BibTeX key in ' + rel + ': ' + m[1]);
   }

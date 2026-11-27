@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Edge-Pivoting Dodecahedral In-Space Self-Assembly banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1117"/>
+      <stop offset="60%" stop-color="#111B26"/>
+      <stop offset="100%" stop-color="#162433"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#FF5A1F" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#2B4A73" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0B1117" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E2D3D" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="faceA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#355D8F"/>
+      <stop offset="100%" stop-color="#223D5F"/>
+    </linearGradient>
+    <linearGradient id="faceB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4EB3A9"/>
+      <stop offset="100%" stop-color="#2E7D83"/>
+    </linearGradient>
+    <style>
+      .eyebrow { font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FF7A4D; letter-spacing: 2px; }
+      .title { font: 700 38px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #F0F5F9; letter-spacing: -0.6px; }
+      .sub { font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9FB0BF; }
+      .chip-val { font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #F0F5F9; }
+      .chip-lbl { font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8FA3B5; letter-spacing: 1.2px; }
+      .mono-sm { font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FF8E63; }
+
+      @keyframes hingePulse {
+        0%, 100% { stroke-opacity: 0.45; stroke-width: 7; }
+        50% { stroke-opacity: 1; stroke-width: 11; }
+      }
+      @keyframes cellSwing {
+        0%, 14% { transform: rotate(0deg); }
+        46%, 60% { transform: rotate(28deg); }
+        92%, 100% { transform: rotate(0deg); }
+      }
+      @keyframes arcDash {
+        from { stroke-dashoffset: 48; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes orbitSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      .hinge-glow { animation: hingePulse 2.4s ease-in-out infinite; }
+      .swing-group { transform-origin: 938px 168px; animation: cellSwing 6s ease-in-out infinite; }
+      .sweep-arc { stroke-dasharray: 6 6; animation: arcDash 2.2s linear infinite; }
+      .reticule { transform-origin: 938px 168px; animation: orbitSpin 36s linear infinite; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="320" rx="14" fill="url(#bg)"/>
+  <rect width="1200" height="320" rx="14" fill="url(#grid)" opacity="0.55"/>
+  <rect width="1200" height="320" rx="14" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="13.5" fill="none" stroke="#253649" stroke-width="1.5"/>
+
+  <!-- Left column typography -->
+  <text x="52" y="64" class="eyebrow">IN-SPACE SELF-ASSEMBLY · ZERO ARMS · ZERO FREE-FLYERS</text>
+  <text x="52" y="114" class="title">Edge-Pivoting Dodecahedral</text>
+  <text x="52" y="158" class="title">Self-Assembly</text>
+  <text x="52" y="198" class="sub">Identical regular dodecahedra deploy from stowed launch bundles into rigid</text>
+  <text x="52" y="220" class="sub">2D &amp; 3D frames strictly by pivoting across shared pentagonal edges.</text>
+
+  <!-- Telemetry chips -->
+  <g transform="translate(52, 246)">
+    <rect width="166" height="48" rx="8" fill="#131E2A" stroke="#293C50"/>
+    <text x="14" y="21" class="chip-val">126.87°</text>
+    <text x="14" y="38" class="chip-lbl">FACE-TO-FACE ROLL</text>
+  </g>
+  <g transform="translate(230, 246)">
+    <rect width="176" height="48" rx="8" fill="#131E2A" stroke="#293C50"/>
+    <text x="14" y="21" class="chip-val">10.30°</text>
+    <text x="14" y="38" class="chip-lbl">THREE-CELL HAND-OVER</text>
+  </g>
+  <g transform="translate(418, 246)">
+    <rect width="194" height="48" rx="8" fill="#131E2A" stroke="#293C50"/>
+    <text x="14" y="21" class="chip-val">8-ACTION LOCK</text>
+    <text x="14" y="38" class="chip-lbl">100% CONNECTED GRAPH</text>
+  </g>
+
+  <!-- Right column geometric illustration -->
+  <g>
+    <!-- Orbital reticule -->
+    <circle cx="938" cy="168" r="128" fill="none" stroke="#223447" stroke-width="1.2" stroke-dasharray="3 6" class="reticule"/>
+    <circle cx="938" cy="168" r="96" fill="none" stroke="#1E3042" stroke-width="1"/>
+
+    <!-- Stationary parent dodecahedron (stylized polyhedron silhouette) -->
+    <g>
+      <polygon points="810,205 848,142 938,168 912,246 832,258" fill="url(#faceA)" stroke="#0D151D" stroke-width="2"/>
+      <polygon points="848,142 894,104 956,120 938,168" fill="#3B689D" stroke="#0D151D" stroke-width="2"/>
+      <polygon points="912,246 938,168 986,216 958,266" fill="#213A59" stroke="#0D151D" stroke-width="2"/>
+      <!-- Internal facet lines -->
+      <line x1="848" y1="142" x2="912" y2="246" stroke="#6E95C2" stroke-opacity="0.25" stroke-width="1"/>
+      <line x1="810" y1="205" x2="938" y2="168" stroke="#6E95C2" stroke-opacity="0.25" stroke-width="1"/>
+    </g>
+
+    <!-- Moving child dodecahedron pivoting about shared hinge (938,168) -->
+    <g class="swing-group">
+      <polygon points="938,168 956,120 1024,104 1048,160 990,206" fill="url(#faceB)" stroke="#0D151D" stroke-width="2"/>
+      <polygon points="956,120 988,68 1042,74 1024,104" fill="#63C7BD" stroke="#0D151D" stroke-width="2"/>
+      <polygon points="990,206 1048,160 1052,208 1002,232" fill="#276B70" stroke="#0D151D" stroke-width="2"/>
+      <line x1="956" y1="120" x2="990" y2="206" stroke="#BCEAE4" stroke-opacity="0.32" stroke-width="1"/>
+    </g>
+
+    <!-- Sweep arc & angle badge placed cleanly outside swinging geometry -->
+    <path d="M 1018 76 A 122 122 0 0 1 1056 226" fill="none" stroke="#FF7A4D" stroke-width="2.4" class="sweep-arc"/>
+    <rect x="1058" y="132" width="76" height="24" rx="5" fill="#101822" stroke="#FF7A4D" stroke-opacity="0.6"/>
+    <text x="1069" y="148" class="mono-sm">126.87°</text>
+
+    <!-- Shared glowing hinge edge -->
+    <line x1="938" y1="168" x2="956" y2="120" stroke="#FF5A1F" stroke-linecap="round" class="hinge-glow"/>
+    <line x1="938" y1="168" x2="956" y2="120" stroke="#FFD6C2" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="938" cy="168" r="4.5" fill="#FF5A1F" stroke="#FFF2EB" stroke-width="1.5"/>
+    <circle cx="956" cy="120" r="4.5" fill="#FF5A1F" stroke="#FFF2EB" stroke-width="1.5"/>
+  </g>
+</svg>

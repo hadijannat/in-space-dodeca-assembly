@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" width="1120" height="380" role="img" aria-label="Exact 126.87 degree roll and 10.30 degree hand-over cross-section geometry">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F161E"/>
+      <stop offset="100%" stop-color="#141F2B"/>
+    </linearGradient>
+    <style>
+      .hdr { font: 700 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FF7A4D; letter-spacing: 1.5px; }
+      .sub { font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9FB0BF; }
+      .formula { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #E6EDF3; }
+      .lbl { font: 700 12.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #F0F5F9; }
+      .ang { font: 700 14px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FF7A4D; }
+      .ang-sm { font: 600 11.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8FA3B5; }
+
+      /* Exact 126.87 deg swing around hinge (260, 206) */
+      @keyframes rollRock {
+        0%, 16% { transform: rotate(0deg); }
+        46%, 62% { transform: rotate(126.87deg); }
+        92%, 100% { transform: rotate(0deg); }
+      }
+      /* Exact 10.30 deg hand-over around hinge (818, 206) */
+      @keyframes handoverRock {
+        0%, 20% { transform: rotate(0deg); }
+        48%, 68% { transform: rotate(10.305deg); }
+        92%, 100% { transform: rotate(0deg); }
+      }
+      .roll-x { transform-origin: 260px 206px; animation: rollRock 6.5s ease-in-out infinite; }
+      .hand-x { transform-origin: 818px 206px; animation: handoverRock 5.0s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <!-- Left Panel: 126.87 deg Roll (cross-section perpendicular to hinge at H = 260, 206, edge len = 82) -->
+  <!-- Parent P vertices: H=(260,206), L=(178,206), B1=(152.7,284.0), B2=(226.0,329.3), R=(296.7,279.3) -->
+  <g>
+    <rect x="4" y="4" width="548" height="372" rx="12" fill="url(#cardBg)" stroke="#253649" stroke-width="1.5"/>
+    <text x="26" y="34" class="hdr">MOVE 1 · FACE-TO-FACE ROLL</text>
+    <text x="26" y="56" class="sub">Neighbour face is open. Cell X pivots across shared edge until flat.</text>
+
+    <!-- Shaded 126.87 deg exterior sector between -63.435 deg and +63.435 deg, radius 64 -->
+    <path d="M 260 206 L 288.6 148.8 A 64 64 0 0 1 288.6 263.2 Z" fill="#FF5A1F" fill-opacity="0.18" stroke="#FF7A4D" stroke-width="1.8" stroke-dasharray="5 4"/>
+    <text x="331" y="211" class="ang">126.87°</text>
+
+    <!-- Stationary Parent P -->
+    <polygon points="260,206 178,206 152.7,284.0 226.0,329.3 296.7,279.3" fill="#2B4A73" stroke="#7EA4D0" stroke-width="2"/>
+    <text x="200" y="272" class="lbl">Parent P</text>
+    <text x="201" y="229" class="ang-sm">116.57°</text>
+
+    <!-- Moving Module X (hinge at (260,206), top vertex at y=82.7, well clear of subtitle!) -->
+    <g class="roll-x">
+      <polygon points="260,206 178,206 152.7,128.0 226.0,82.7 296.7,132.7" fill="#3F9A93" fill-opacity="0.92" stroke="#BCEAE4" stroke-width="2"/>
+      <line x1="260" y1="206" x2="296.7" y2="132.7" stroke="#FFD6C2" stroke-width="3"/>
+      <text x="202" y="152" class="lbl">Cell X</text>
+    </g>
+
+    <circle cx="260" cy="206" r="6.5" fill="#FF5A1F" stroke="#FFF4EE" stroke-width="2"/>
+    <text x="26" y="356" class="formula">θ_roll = 360° − 2 × 116.565° = arccos(−3/5) = 126.87°</text>
+  </g>
+
+  <!-- Right Panel: 10.30 deg Hand-Over (hinge at H = 818, 206, edge len = 82) -->
+  <g>
+    <rect x="568" y="4" width="548" height="372" rx="12" fill="url(#cardBg)" stroke="#253649" stroke-width="1.5"/>
+    <text x="590" y="34" class="hdr">MOVE 2 · THREE-CELL HAND-OVER</text>
+    <text x="590" y="56" class="sub">Neighbour T occupies landing face. Closing the wedge transfers hold.</text>
+
+    <!-- Stationary Parent P -->
+    <polygon points="818,206 736,206 710.7,284.0 784.0,329.3 854.7,279.3" fill="#2B4A73" stroke="#7EA4D0" stroke-width="2"/>
+    <text x="758" y="272" class="lbl">Parent P</text>
+
+    <!-- Stationary Neighbour T (dihedral 116.565 deg at (818,206): +63.435 deg and -53.130 deg) -->
+    <polygon points="818,206 854.7,279.3 936.7,273.3 950.9,193.9 867.2,140.4" fill="#23485E" stroke="#6E9EC0" stroke-width="2"/>
+    <text x="875" y="224" class="lbl">Next T</text>
+
+    <!-- Highlighted 10.30 deg wedge between -63.435 deg and -53.130 deg, radius 102 -->
+    <path d="M 818 206 L 863.6 114.8 A 102 102 0 0 1 879.2 124.4 Z" fill="#FF5A1F" fill-opacity="0.28" stroke="#FF7A4D" stroke-width="1.8"/>
+    <line x1="867.2" y1="140.4" x2="896" y2="102" stroke="#FF7A4D" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <text x="899" y="108" class="ang">10.30°</text>
+
+    <!-- Moving Cell X rocking across exact 10.305 deg wedge -->
+    <g class="hand-x">
+      <polygon points="818,206 736,206 710.7,128.0 784.0,82.7 854.7,132.7" fill="#3F9A93" fill-opacity="0.92" stroke="#BCEAE4" stroke-width="2"/>
+      <line x1="818" y1="206" x2="854.7" y2="132.7" stroke="#FFD6C2" stroke-width="3"/>
+      <text x="760" y="152" class="lbl">Cell X</text>
+    </g>
+
+    <circle cx="818" cy="206" r="6.5" fill="#FF5A1F" stroke="#FFF4EE" stroke-width="2"/>
+    <text x="590" y="356" class="formula">θ_hand = 360° − 3 × 116.565° = arccos(11√5/25) = 10.30°</text>
+  </g>
+</svg>
