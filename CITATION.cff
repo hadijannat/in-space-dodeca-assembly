@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "Edge-Pivoting Dodecahedral In-Space Self-Assembly"
+message: "If you use this software, geometric proofs, or literature synthesis, please cite it as below."
+type: software
+authors:
+  - family-names: "Jannatabaadi"
+    given-names: "MHadi"
+version: "1.0.0"
+date-released: "2026-11-27"
+license: "MIT"
+repository-code: "https://github.com/hadijannat/in-space-dodeca-assembly"
+url: "https://hadijannat.github.io/in-space-dodeca-assembly/"
+abstract: >-
+  Engineering and mathematical formalization of an arm-free, free-flyer-free
+  in-space self-assembly architecture built from identical regular dodecahedral
+  cells that deploy and reconfigure solely by pivoting across shared edges
+  (126.87 deg rolls and 10.30 deg hand-overs) under an eight-action safety-interlock
+  protocol. Includes exact zero-gap Golden Rhombus and Golden Rhombohedron lattice
+  proofs, Separating Axis Theorem swept-collision checks, rigid-body microgravity
+  inertia and minimum-jerk dynamics scaling, interactive 3D WebGL prototypes, and a
+  35-entry verified academic and industrial citation base.
+keywords:
+  - "in-space assembly"
+  - "ISAM"
+  - "modular robotics"
+  - "self-reconfiguring robots"
+  - "regular dodecahedron"
+  - "spacecraft mechanisms"
+  - "kinematics"

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge-Pivoting Dodecahedral In-Space Assembly — Demos</title>
+<style>
+:root {
+  --bg: #EEF1EF;
+  --panel: #F9FAF9;
+  --ink: #17212B;
+  --muted: #586570;
+  --line: #CAD2CF;
+  --accent: #D9481F;
+  --accent-ink: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1418;
+    --panel: #1A2229;
+    --ink: #E6ECEF;
+    --muted: #98A6B0;
+    --line: #2C3741;
+    --accent: #FF7A4D;
+    --accent-ink: #1C0D06;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.lead {
+  margin: 0;
+  color: var(--muted);
+  max-width: 72ch;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin: 24px 0 32px;
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.metric strong {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 22px;
+  color: var(--accent);
+}
+.metric span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.btn {
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+.btn:hover {
+  filter: brightness(1.06);
+}
+footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Edge-Pivoting Dodecahedral In-Space Assembly</h1>
+    <p class="lead">Interactive 3D WebGL prototypes demonstrating arm-free, free-flyer-free structural reconfiguration using identical regular dodecahedral cells that roll and hand over across shared edges.</p>
+  </header>
+
+  <section class="metrics" aria-label="Exact kinematic constants">
+    <div class="metric">
+      <strong>126.87°</strong>
+      <span>Face-to-face roll (<code>arccos(-3/5)</code>)</span>
+    </div>
+    <div class="metric">
+      <strong>10.30°</strong>
+      <span>Three-cell hand-over (<code>360° - 3·116.57°</code>)</span>
+    </div>
+    <div class="metric">
+      <strong>21 cells</strong>
+      <span>2 × 2 Golden Frame (174 moves, 4 loops)</span>
+    </div>
+    <div class="metric">
+      <strong>20 cells</strong>
+      <span>Flower-to-Tower (39 × 5 sync moves)</span>
+    </div>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <div>
+        <h2>Self-Assembling Golden Frame</h2>
+        <p>21 identical dodecahedral cells deploy sequentially from a compact stowed launch bundle into a rigid 2 × 2 planar Golden Rhombus frame (scalable to 4 × 4, 65 cells).</p>
+        <ul>
+          <li>174 single-cell moves (100 rolls, 74 hand-overs)</li>
+          <li>Closes four 8-cell loops via corner-cell rolls</li>
+          <li>Every cell finishes with 2 to 4 face contacts (2-connected)</li>
+        </ul>
+      </div>
+      <a class="btn" href="./self-assembling-golden-frame.html">Open Golden Frame Demo</a>
+    </article>
+
+    <article class="card">
+      <div>
+        <h2>Rolling Dodecahedra</h2>
+        <p>20 regular dodecahedra reshape synchronously from an open 5-petal Flower into a braced 5-legged Tower, plus interactive manual click-to-roll exploration.</p>
+        <ul>
+          <li>39 synchronous steps × 5 parallel moves (195 moves total)</li>
+          <li>105 rolls and 90 hand-overs, swept-clear at 1° checks</li>
+          <li>Interactive per-module edge-roll inspector</li>
+        </ul>
+      </div>
+      <a class="btn" href="./rolling-dodecahedra.html">Open Rolling Dodecahedra Demo</a>
+    </article>
+  </section>
+
+  <footer>
+    Both demos embed the canonical geometry engine verified in <code>src/dodeca-core.js</code> and <code>proofs/verify-all.js</code>. View the <a href="https://github.com/hadijannat/in-space-dodeca-assembly" style="color: var(--accent);">source repository, mathematical proofs, and citations on GitHub</a>. Note: the 3D demos load Three.js r128 from CDNJS in the browser.
+  </footer>
+</div>
+</body>
+</html>

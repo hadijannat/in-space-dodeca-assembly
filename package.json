@@ -1,0 +1,34 @@
+{
+  "name": "in-space-dodeca-assembly",
+  "version": "1.0.0",
+  "description": "Edge-pivoting regular dodecahedral in-space self-assembly architecture, formal proofs, dynamics analysis, and academic/industrial evidence base.",
+  "main": "src/dodeca-core.js",
+  "license": "MIT",
+  "author": "MHadi Jannatabaadi",
+  "homepage": "https://hadijannat.github.io/in-space-dodeca-assembly/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hadijannat/in-space-dodeca-assembly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hadijannat/in-space-dodeca-assembly/issues"
+  },
+  "keywords": [
+    "in-space-assembly",
+    "isam",
+    "modular-robotics",
+    "self-reconfiguring-robots",
+    "dodecahedron",
+    "space-robotics",
+    "spacecraft-mechanisms",
+    "kinematics"
+  ],
+  "scripts": {
+    "test": "node proofs/verify-all.js",
+    "verify:geometry": "node proofs/verify-all.js",
+    "verify:dynamics": "python3 proofs/dynamics_analysis.py",
+    "verify:links": "node proofs/verify-links.js",
+    "verify:citations": "node proofs/check-citations.js",
+    "verify": "node proofs/verify-all.js && python3 proofs/dynamics_analysis.py && node proofs/verify-links.js"
+  }
+}

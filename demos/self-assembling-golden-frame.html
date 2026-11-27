@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Assembling Golden Frame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: full-height workbench. 3D stage on the left, control rail on the right; the rail drops below the stage on narrow screens. */
+  --bg: #EEF1EF;
+  --stage: #E2E7E5;
+  --panel: #F9FAF9;
+  --ink: #17212B;
+  --muted: #586570;
+  --line: #CAD2CF;
+  --accent: #D9481F;
+  --accent-ink: #FFFFFF;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1418; --stage: #161D23; --panel: #1A2229; --ink: #E6ECEF; --muted: #98A6B0; --line: #2C3741;
+    --accent: #FF7A4D; --accent-ink: #1C0D06; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1418; --stage: #161D23; --panel: #1A2229; --ink: #E6ECEF; --muted: #98A6B0; --line: #2C3741;
+  --accent: #FF7A4D; --accent-ink: #1C0D06; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; }
+header { padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 70ch; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+#stage { position: relative; min-height: 360px; background: var(--stage); overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#stage canvas.dragging { cursor: grabbing; }
+#status { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--ink); pointer-events: none; }
+#status span { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; display: inline-block; }
+.hint { position: absolute; right: 16px; top: 12px; margin: 0; font-size: 12px; color: var(--muted); pointer-events: none; }
+aside { border-left: 1px solid var(--line); background: var(--panel); padding: 18px 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+section p { margin: 0 0 10px; }
+button, select { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover:not(:disabled), select:hover { border-color: var(--muted); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; width: 100%; padding: 10px 12px; }
+button.primary:hover:not(:disabled) { border-color: var(--accent); filter: brightness(1.06); }
+button[aria-pressed="true"] { border-color: var(--ink); background: var(--stage); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row label { color: var(--muted); font-size: 14px; }
+.track { height: 6px; border-radius: 3px; background: var(--line); margin: 12px 0 6px; overflow: hidden; }
+#bar { height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+.meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+.loops { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+.loops strong { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.loops small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+.pips { display: flex; gap: 6px; }
+.pips i { width: 16px; height: 16px; transform: skewX(-20deg); border: 1.5px solid var(--muted); border-radius: 2px; }
+.pips i.on { background: var(--accent); border-color: var(--accent); }
+ul.plain { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 7px; }
+ul.plain b { color: var(--ink); font-weight: 500; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.legend li { display: flex; align-items: center; gap: 9px; }
+.legend i { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+@media (max-width: 820px) {
+  html, body { height: auto; }
+  body { min-height: 100%; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: 62vh; min-height: 360px; }
+  aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Self-Assembling Golden Frame</h1>
+  <p class="lead">Concept for in-space assembly: 21 identical dodecahedral cells leave a compact launch bundle and build a rigid flat frame by rolling over one another. There is no robot arm, and no cell ever flies free.</p>
+</header>
+<main>
+  <div id="stage">
+    <p class="hint">Drag to orbit. Scroll to zoom.</p>
+    <p id="status" role="status" aria-live="polite"><span id="statusText">Launch bundle: 21 cells, no closed loops yet.</span></p>
+  </div>
+  <aside>
+    <section>
+      <h2>Assembly</h2>
+      <button id="play" class="primary" type="button">Assemble the frame</button>
+      <div class="track"><div id="bar"></div></div>
+      <div class="meta"><span id="stepLabel">Move 0 of 174</span><span id="cellLabel">3 of 21 cells placed</span></div>
+      <div class="loops">
+        <div><strong id="loopCount">0 / 4</strong><small>closed loops</small></div>
+        <div class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="row">
+        <label for="speed">Speed</label>
+        <select id="speed">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select>
+        <button id="skip" type="button">Skip to end</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </section>
+    <section>
+      <h2>Scale it up</h2>
+      <p>The same building rule extends the frame in both directions, one launch bundle after another.</p>
+      <button id="ghost" type="button" aria-pressed="false">Show a 4 × 4 frame, 65 cells</button>
+    </section>
+    <section>
+      <h2>How it works</h2>
+      <ul class="plain">
+        <li><b>Layout.</b> Cells sit at the corners and mid-edges of golden rhombi, whose angles are 63.43° and 116.57°. Every edge is two cells long.</li>
+        <li><b>Travel.</b> A cell rolls 126.87° on a shared edge, or hands itself over to the next cell with a 10.30° pivot.</li>
+        <li><b>Locking.</b> When a corner cell lands on two edge cells at once it closes a loop of eight. Each closed loop is shaded.</li>
+        <li><b>Order.</b> An edge cell cannot be swung in between two corners, so edges always go in before the corner that closes them.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Cells</h2>
+      <ul class="legend">
+        <li><i style="background:#2B4A73"></i>Corner cell, in place</li>
+        <li><i style="background:#3F9A93"></i>Edge cell, in place</li>
+        <li><i style="background:#B4BCC1"></i>Waiting in the launch bundle</li>
+        <li><i style="background:#FF5A1F"></i>Hinge edge of the current move</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Rolling-dodecahedron engine: geometry, face-to-face attachment, edge-pivot rolls, collision checks. */
+(function (root) {
+  'use strict';
+  var PHI = (1 + Math.sqrt(5)) / 2;
+
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function scl(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function nrm(a) { var l = len(a); return [a[0] / l, a[1] / l, a[2] / l]; }
+  function mv(M, v) {
+    return [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[3] * v[0] + M[4] * v[1] + M[5] * v[2], M[6] * v[0] + M[7] * v[1] + M[8] * v[2]];
+  }
+  function mm(A, B) {
+    var C = new Array(9), i, j;
+    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) C[3 * i + j] = A[3 * i] * B[j] + A[3 * i + 1] * B[3 + j] + A[3 * i + 2] * B[6 + j];
+    return C;
+  }
+  function axisAngle(u, th) {
+    var c = Math.cos(th), s = Math.sin(th), t = 1 - c, x = u[0], y = u[1], z = u[2];
+    return [t * x * x + c, t * x * y - s * z, t * x * z + s * y,
+            t * x * y + s * z, t * y * y + c, t * y * z - s * x,
+            t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+  }
+
+  /* Canonical regular dodecahedron: 20 vertices, 12 faces, 30 edges. */
+  var V = [], N = [], F = [], ADJ = [], OPP = [], EDGES = [], EDIR = [], NAX = [];
+  [-1, 1].forEach(function (x) { [-1, 1].forEach(function (y) { [-1, 1].forEach(function (z) { V.push([x, y, z]); }); }); });
+  [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+    V.push([0, a / PHI, b * PHI]); V.push([a / PHI, b * PHI, 0]); V.push([a * PHI, 0, b / PHI]);
+  }); });
+  [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+    N.push(nrm([0, a * PHI, b])); N.push(nrm([a, 0, b * PHI])); N.push(nrm([a * PHI, b, 0]));
+  }); });
+  var RIN = PHI * PHI / Math.sqrt(PHI * PHI + 1);
+  var RC = Math.sqrt(3);
+  var EDGE = 2 / PHI;
+  var ROLL = Math.acos(-0.6);              /* 360 deg minus twice the dihedral angle = 126.87 deg */
+  var DIHEDRAL = Math.acos(-1 / Math.sqrt(5));
+
+  (function build() {
+    var f, i, j, g;
+    for (f = 0; f < 12; f++) {
+      var n = N[f], idx = [];
+      for (i = 0; i < 20; i++) if (dot(V[i], n) > RIN - 1e-9) idx.push(i);
+      var c = scl(n, RIN), u = nrm(sub(V[idx[0]], c)), w = cross(n, u);
+      idx.sort(function (p, q) {
+        var a = sub(V[p], c), b = sub(V[q], c);
+        return Math.atan2(dot(a, w), dot(a, u)) - Math.atan2(dot(b, w), dot(b, u));
+      });
+      F.push(idx);
+    }
+    for (f = 0; f < 12; f++) {
+      for (g = 0; g < 12; g++) if (dot(N[f], N[g]) < -1 + 1e-9) OPP[f] = g;
+      ADJ.push([]);
+      for (i = 0; i < 5; i++) {
+        var a = F[f][i], b = F[f][(i + 1) % 5], other = -1;
+        for (g = 0; g < 12; g++) if (g !== f && F[g].indexOf(a) >= 0 && F[g].indexOf(b) >= 0) other = g;
+        ADJ[f].push({ g: other, a: a, b: b });
+        if (a < b) EDGES.push([a, b]);
+      }
+    }
+    EDGES.forEach(function (e) {
+      var d = nrm(sub(V[e[1]], V[e[0]])), dup = false;
+      for (j = 0; j < EDIR.length; j++) if (Math.abs(dot(d, EDIR[j])) > 1 - 1e-9) dup = true;
+      if (!dup) EDIR.push(d);
+    });
+    for (f = 0; f < 12; f++) if (f < OPP[f]) NAX.push(N[f]);
+  })();
+
+  function worldVerts(m) {
+    var out = new Array(20), i;
+    for (i = 0; i < 20; i++) out[i] = add(mv(m.R, V[i]), m.t);
+    return out;
+  }
+  function extent(P, ax) {
+    var lo = Infinity, hi = -Infinity, i, d;
+    for (i = 0; i < 20; i++) { d = P[i][0] * ax[0] + P[i][1] * ax[1] + P[i][2] * ax[2]; if (d < lo) lo = d; if (d > hi) hi = d; }
+    return [lo, hi];
+  }
+  /* Separating-axis test. Bodies that only touch (face, edge or corner) do not count as colliding. */
+  function collide(A, B, eps) {
+    var d = len(sub(A.t, B.t));
+    if (d > 2 * RC) return false;
+    if (d < 2 * RIN - 1e-3) return true;
+    var PA = worldVerts(A), PB = worldVerts(B), axes = [], i, j;
+    for (i = 0; i < NAX.length; i++) { axes.push(mv(A.R, NAX[i])); axes.push(mv(B.R, NAX[i])); }
+    var EA = EDIR.map(function (e) { return mv(A.R, e); }), EB = EDIR.map(function (e) { return mv(B.R, e); });
+    for (i = 0; i < EA.length; i++) for (j = 0; j < EB.length; j++) {
+      var c = cross(EA[i], EB[j]), l = len(c);
+      if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]);
+    }
+    for (i = 0; i < axes.length; i++) {
+      var a = extent(PA, axes[i]), b = extent(PB, axes[i]);
+      if (Math.min(a[1], b[1]) - Math.max(a[0], b[0]) < eps) return false;
+    }
+    return true;
+  }
+
+  /* Structure: a set of modules, each with a pose (rotation R, centre t). Module 0 is the anchored base.
+     Two modules are attached when a pentagon of one lies exactly on a pentagon of the other. */
+  function makeState() { return { mods: [] }; }
+  function addModule(st, R, t) { st.mods.push({ R: R, t: t }); return st.mods.length - 1; }
+  function cloneState(st) { return { mods: st.mods.map(function (m) { return { R: m.R.slice(), t: m.t.slice() }; }) }; }
+  function attachPose(P, f) {
+    var n = mv(P.R, N[f]);
+    var H = [2 * n[0] * n[0] - 1, 2 * n[0] * n[1], 2 * n[0] * n[2], 2 * n[1] * n[0], 2 * n[1] * n[1] - 1, 2 * n[1] * n[2], 2 * n[2] * n[0], 2 * n[2] * n[1], 2 * n[2] * n[2] - 1];
+    return { R: mm(H, P.R), t: add(P.t, scl(n, 2 * RIN)) };
+  }
+  function faceToward(m, dir) {
+    var best = -1, bv = -Infinity, f;
+    for (f = 0; f < 12; f++) { var v = dot(mv(m.R, N[f]), dir); if (v > bv) { bv = v; best = f; } }
+    return best;
+  }
+  function flush(A, B) {
+    var d = sub(B.t, A.t), l = len(d);
+    if (Math.abs(l - 2 * RIN) > 1e-6) return null;
+    var dir = scl(d, 1 / l), fa = faceToward(A, dir), fb = faceToward(B, scl(dir, -1));
+    if (dot(mv(A.R, N[fa]), dir) < 1 - 1e-9 || dot(mv(B.R, N[fb]), dir) > -1 + 1e-9) return null;
+    var p = add(mv(A.R, V[F[fa][0]]), A.t), i;
+    for (i = 0; i < 5; i++) if (len(sub(add(mv(B.R, V[F[fb][i]]), B.t), p)) < 1e-6) return { fa: fa, fb: fb };
+    return null;
+  }
+  function contacts(st) {
+    var n = st.mods.length, adj = [], a, b, c;
+    for (a = 0; a < n; a++) adj.push([]);
+    for (a = 0; a < n; a++) for (b = a + 1; b < n; b++) {
+      c = flush(st.mods[a], st.mods[b]);
+      if (c) { adj[a].push({ j: b, fi: c.fa, fj: c.fb }); adj[b].push({ j: a, fi: c.fb, fj: c.fa }); }
+    }
+    return adj;
+  }
+  /* Everything that hangs on module x when its attachment to module p is cut. Null if x and p are joined some other way. */
+  function sideOf(adj, x, p) {
+    var out = [x], seen = {}, i = 0, k;
+    seen[x] = true;
+    while (i < out.length) {
+      var cur = out[i++];
+      for (k = 0; k < adj[cur].length; k++) {
+        var j = adj[cur][k].j;
+        if (cur === x && j === p) continue;
+        if (j === p) return null;
+        if (!seen[j]) { seen[j] = true; out.push(j); }
+      }
+    }
+    return out;
+  }
+  function localVertexAt(m, P) {
+    var i;
+    for (i = 0; i < 20; i++) if (len(sub(add(mv(m.R, V[i]), m.t), P)) < 1e-6) return i;
+    return -1;
+  }
+  /* Module x, attached to module p, pivots on edge i of the pentagon they share and swings away from p until its
+     next face lies flat on a face: the neighbouring face of p (126.87 deg), or the face of a third module that
+     shares the hinge edge (10.30 deg). Returns the move, or null if there is nothing to land on. */
+  function hingeMove(st, adj, x, p, i, solo) {
+    var X = st.mods[x], P = st.mods[p], c = null, k;
+    for (k = 0; k < adj[x].length; k++) if (adj[x][k].j === p) c = adj[x][k];
+    if (!c) return null;
+    var ids = solo ? [x] : sideOf(adj, x, p);   /* solo: x lets go of every other neighbour and moves alone */
+    if (!ids) return null;
+    var inGroup = {}; ids.forEach(function (id) { inGroup[id] = true; });
+    var e = ADJ[c.fj][i], A = add(mv(P.R, V[e.a]), P.t), B = add(mv(P.R, V[e.b]), P.t), u = nrm(sub(B, A));
+    var nP = mv(P.R, N[c.fj]);
+    var Qs = axisAngle(u, 1e-3), s = dot(nP, sub(add(A, mv(Qs, sub(X.t, A))), X.t)) > 0 ? 1 : -1;
+    var xa = localVertexAt(X, A), xb = localVertexAt(X, B), lead = -1, f;
+    for (f = 0; f < 12; f++) if (f !== c.fi && F[f].indexOf(xa) >= 0 && F[f].indexOf(xb) >= 0) lead = f;
+    if (lead < 0) return null;
+    var pl = mv(X.R, N[lead]), best = Infinity, land = -1, m;
+    for (m = 0; m < st.mods.length; m++) {
+      if (inGroup[m]) continue;
+      var M = st.mods[m], ma = localVertexAt(M, A), mb = localVertexAt(M, B);
+      if (ma < 0 || mb < 0) continue;
+      for (f = 0; f < 12; f++) {
+        if (F[f].indexOf(ma) < 0 || F[f].indexOf(mb) < 0) continue;
+        if (m === p && f === c.fj) continue;
+        var q = scl(mv(M.R, N[f]), -1);
+        var ang = s * Math.atan2(dot(u, cross(pl, q)), dot(pl, q));
+        if (ang < 1e-7) ang += 2 * Math.PI;
+        if (ang < best) { best = ang; land = m; }
+      }
+    }
+    if (land < 0 || best > Math.PI) return null;
+    return { x: x, p: p, i: i, A: A, B: B, u: u, th: s * best, land: land, ids: ids };
+  }
+  function posedAt(st, mvmt, frac) {
+    var Q = axisAngle(mvmt.u, mvmt.th * frac);
+    return mvmt.ids.map(function (id) {
+      var m = st.mods[id];
+      return { id: id, R: mm(Q, m.R), t: add(mvmt.A, mv(Q, sub(m.t, mvmt.A))) };
+    });
+  }
+  function commit(st, mvmt, dir) {
+    posedAt(st, mvmt, dir === -1 ? -1 : 1).forEach(function (p) { st.mods[p.id].R = p.R; st.mods[p.id].t = p.t; });
+  }
+  /* Check a set of moves carried out at the same time, about every `stepDeg` degrees along the way. */
+  function sweepClear(st, moves, stepDeg, eps) {
+    var owner = {}, maxTh = 0, i, s, a, b;
+    moves.forEach(function (mvmt, gi) { mvmt.ids.forEach(function (id) { owner[id] = gi; }); maxTh = Math.max(maxTh, Math.abs(mvmt.th)); });
+    var samples = Math.max(4, Math.ceil(maxTh * 180 / Math.PI / stepDeg));
+    for (s = 1; s <= samples; s++) {
+      var pose = st.mods.map(function (m) { return m; });
+      for (i = 0; i < moves.length; i++) posedAt(st, moves[i], s / samples).forEach(function (p) { pose[p.id] = p; });
+      for (a = 0; a < pose.length; a++) for (b = a + 1; b < pose.length; b++) {
+        if (owner[a] === undefined && owner[b] === undefined) continue;
+        if (owner[a] === owner[b]) continue;
+        if (collide(pose[a], pose[b], eps)) return false;
+      }
+    }
+    return true;
+  }
+  function anyOverlap(st, eps) {
+    var a, b;
+    for (a = 0; a < st.mods.length; a++) for (b = a + 1; b < st.mods.length; b++) if (collide(st.mods[a], st.mods[b], eps)) return [a, b];
+    return null;
+  }
+  function connected(adj) {
+    var seen = {}, q = [0], i = 0, k;
+    seen[0] = true;
+    while (i < q.length) { var cur = q[i++]; for (k = 0; k < adj[cur].length; k++) if (!seen[adj[cur][k].j]) { seen[adj[cur][k].j] = true; q.push(adj[cur][k].j); } }
+    return q.length === adj.length;
+  }
+  /* Parent of every module on the way back to the base (module 0). */
+  function parents(adj) {
+    var par = adj.map(function () { return -2; }), q = [0], i = 0, k;
+    par[0] = -1;
+    while (i < q.length) { var cur = q[i++]; for (k = 0; k < adj[cur].length; k++) { var j = adj[cur][k].j; if (par[j] === -2) { par[j] = cur; q.push(j); } } }
+    return par;
+  }
+
+  var api = {
+    PHI: PHI, V: V, N: N, F: F, ADJ: ADJ, OPP: OPP, EDGES: EDGES, RIN: RIN, RC: RC, EDGE: EDGE, ROLL: ROLL, DIHEDRAL: DIHEDRAL,
+    sub: sub, add: add, scl: scl, dot: dot, cross: cross, len: len, nrm: nrm, mv: mv, mm: mm, axisAngle: axisAngle,
+    worldVerts: worldVerts, collide: collide, makeState: makeState, addModule: addModule, cloneState: cloneState,
+    attachPose: attachPose, faceToward: faceToward, flush: flush, contacts: contacts, sideOf: sideOf, hingeMove: hingeMove,
+    posedAt: posedAt, commit: commit, sweepClear: sweepClear, anyOverlap: anyOverlap, connected: connected, parents: parents
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DodecaCore = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var C = window.DodecaCore;
+  var DATA = {"bundle":[{"R":[1,0,0,0,-0.5257311121191335,0.85065080835204,0,-0.85065080835204,-0.5257311121191335],"t":[0,0,0]},{"R":[0.4999999999999998,0.6381966011250104,0.5854101966249687,0.16245984811645264,-0.7330937578935451,0.6604395050930094,0.8506508083520403,-0.2351141009169892,-0.4702282018339782],"t":[2.341640786499874,-0.7608452130361226,-1.231073414870102]},{"R":[4.0245584642661925e-16,-0.44721359549995776,-0.8944271909999162,0.85065080835204,0.4702282018339794,-0.23511410091698917,0.5257311121191341,-0.7608452130361226,0.38042260651806103],"t":[-2.341640786499878,0.7608452130361222,1.5216904260722446]},{"R":[1,0,0,0,-0.5257311121191335,0.85065080835204,0,-0.85065080835204,-0.5257311121191335],"t":[0,-6.112363595139552e-16,5.505527681884694]},{"R":[0.5854101966249687,-0.5000000000000007,0.6381966011250096,-0.6604395050930084,0.16245984811645275,0.7330937578935457,-0.4702282018339791,-0.8506508083520398,-0.23511410091698948],"t":[2.341640786499872,0.7608452130361243,1.5216904260722446]},{"R":[0.30901699437494856,0.5000000000000001,-0.8090169943749468,0.9357158891872432,-0.007670313553955477,0.35267115137548477,0.1701301616704075,-0.8659914354599496,-0.4702282018339785],"t":[1.0436096431476471e-14,-4.664357902494097,2.33217895124703]},{"R":[-0.08541019662496843,0.985410196624969,0.147213595499957,-0.027751455142578818,-0.1500490200817843,0.9882890003991572,0.9959593139531124,0.08032456635449028,0.04016228317724635],"t":[4.436067977499787,-1.0207809700224457,1.6516583045654043]},{"R":[0.8944271909999156,-2.1094237467877974e-15,0.4472135954999585,0.4454065457646429,-0.0898055953159172,-0.8908130915292852,0.04016228317724718,0.9959593139531124,-0.08032456635449037],"t":[2.3416407864998803,-3.9035126894579664,3.8538693773192847]},{"R":[-0.8090169943749478,-0.30901699437494623,0.4999999999999997,-0.3526711513754842,-0.42532540417602016,-0.833499465836659,0.4702282018339773,-0.8506508083520401,0.23511410091699006],"t":[1.3322676295501878e-15,-2.4621468297402083,3.9838372558124413]},{"R":[-1,0,0,0,0.5257311121191337,-0.8506508083520399,0,-0.8506508083520399,-0.5257311121191337],"t":[0,-3.056181797569776e-16,2.752763840942347]},{"R":[0.4999999999999996,0.08541019662496818,0.8618033988749898,-0.16245984811645314,-0.9682078588105346,0.1902113032590308,0.8506508083520401,-0.23511410091698914,-0.4702282018339783],"t":[-1.447213595499957,1.9919186279062249,3.9838372558124466]},{"R":[0.30901699437494784,-0.9472135954999574,-0.08541019662496852,-0.4253254041760214,-0.05731362569262728,-0.9032239195639526,0.8506508083520387,0.3154386672714805,-0.42058488969530783],"t":[-2.341640786499872,-3.9035126894579606,-1.1011055363769406]},{"R":[0.4472135954999582,0.8944271909999157,1.1102230246251565e-16,-0.8908130915292851,0.4454065457646429,0.08980559531591703,0.08032456635449094,-0.04016228317724632,0.9959593139531123],"t":[2.341640786499877,-3.9035126894579535,-1.101105536376941]},{"R":[-0.585410196624967,-0.49999999999999933,0.6381966011250118,0.020081141588623563,0.7779965555515052,0.627947535469717,-0.8104885251747955,0.38042260651806037,-0.4454065457646416],"t":[-2.3416407864998776,-3.9035126894579726,3.853869377319283]},{"R":[0.34721359549995773,0.8854101966249684,0.3090169943749464,0.8831427779753307,-0.1978816168129863,-0.42532540417601883,-0.31543866727147896,0.42058488969530555,-0.8506508083520408],"t":[-4.436067977499796,-1.0207809700224508,1.6516583045654014]},{"R":[-0.5000000000000001,0.0854101966249682,0.8618033988749894,0.6881909602355867,0.6432881625776283,0.3355198088601029,-0.5257311121191337,0.7608452130361228,-0.3804226065180615],"t":[1.4472135954999588,1.9919186279062233,3.983837255812447]},{"R":[0.08541019662496835,-0.3090169943749482,-0.9472135954999578,-0.8134183242480363,-0.5706339097770918,0.11281653597778193,-0.5753744242578048,0.760845213036123,-0.3000980401635711],"t":[-2.3416407864998714,-1.0207809700224484,4.113805134305611]},{"R":[0.08541019662496896,0.30901699437494734,0.947213595499958,0.8134183242480364,-0.570633909777092,0.11281653597778134,0.5753744242578052,0.7608452130361227,-0.3000980401635707],"t":[2.341640786499872,-1.02078097002245,4.113805134305611]},{"R":[0.4472135954999594,-4.85722573273506e-17,-0.8944271909999149,0.08032456635449005,-0.9959593139531123,0.04016228317724534,-0.8908130915292848,-0.08980559531591664,-0.4454065457646439],"t":[-1.4472135954999514,-2.25185438489255,1.6516583045653908]},{"R":[-7.216449660063518e-16,-4.440892098500626e-16,-1.0000000000000002,0.9959593139531125,-0.08980559531591689,-4.440892098500626e-16,-0.08980559531591727,-0.9959593139531124,1.6653345369377348e-16],"t":[2.220446049250313e-15,-2.462146829740203,-1.2310734148700988]},{"R":[0.8090169943749471,-0.5854101966249682,-0.05278640450004224,0.2628655560595671,0.4406660312839311,-0.8583211219059941,0.5257311121191333,0.6805206466816311,0.5103904850112251],"t":[1.4472135954999623,-2.251854384892548,1.651658304565401]}],"slots":[{"t":[0,0,0],"role":"corner","ij":[0,0]},{"t":[0,4.924293659480406,2.462146829740204],"role":"corner","ij":[0,1]},{"t":[0,9.848587318960812,4.924293659480408],"role":"corner","ij":[0,2]},{"t":[0,-6.112363595139552e-16,5.505527681884694],"role":"corner","ij":[1,0]},{"t":[0,4.924293659480405,7.967674511624898],"role":"corner","ij":[1,1]},{"t":[0,9.848587318960812,10.429821341365102],"role":"corner","ij":[1,2]},{"t":[0,-1.2224727190279104e-15,11.011055363769389],"role":"corner","ij":[2,0]},{"t":[0,4.924293659480405,13.473202193509593],"role":"corner","ij":[2,1]},{"t":[0,9.84858731896081,15.935349023249795],"role":"corner","ij":[2,2]},{"t":[0,-3.056181797569776e-16,2.752763840942347],"role":"edge","ij":[0.5,0]},{"t":[0,2.462146829740203,1.231073414870102],"role":"edge","ij":[0,0.5]},{"t":[0,4.924293659480406,5.214910670682551],"role":"edge","ij":[0.5,1]},{"t":[0,7.386440489220609,3.6932202446103055],"role":"edge","ij":[0,1.5]},{"t":[0,9.848587318960812,7.677057500422755],"role":"edge","ij":[0.5,2]},{"t":[0,-9.168545392709328e-16,8.258291522827042],"role":"edge","ij":[1.5,0]},{"t":[0,2.4621468297402025,6.7366010967547965],"role":"edge","ij":[1,0.5]},{"t":[0,4.924293659480405,10.720438352567244],"role":"edge","ij":[1.5,1]},{"t":[0,7.3864404892206075,9.198747926494999],"role":"edge","ij":[1,1.5]},{"t":[0,9.848587318960812,13.182585182307449],"role":"edge","ij":[1.5,2]},{"t":[0,2.4621468297402016,12.24212877863949],"role":"edge","ij":[2,0.5]},{"t":[0,7.3864404892206075,14.704275608379694],"role":"edge","ij":[2,1.5]}],"seed":[0,3,9],"moves":[[10,9,3],[10,15,0],[10,15,0],[10,15,1],[10,9,3],[1,0,4],[1,0,1],[1,10,2],[1,10,3],[15,9,1],[15,3,1],[14,2,3],[14,2,2],[14,2,1],[14,9,2],[14,3,2],[14,15,1],[14,15,4],[14,15,4],[14,15,0],[11,19,3],[11,19,2],[11,0,4],[11,0,2],[11,10,2],[11,10,0],[11,1,3],[11,1,1],[11,1,3],[12,19,0],[12,19,1],[12,0,4],[12,0,1],[12,10,2],[12,10,3],[12,1,4],[12,1,1],[6,4,0],[6,4,2],[6,4,1],[6,9,1],[6,3,1],[6,15,2],[6,15,0],[6,15,1],[6,3,1],[6,14,3],[6,14,2],[4,9,2],[4,9,1],[4,3,1],[4,15,2],[4,15,4],[4,15,2],[2,9,3],[2,0,3],[2,10,0],[2,10,0],[2,1,3],[2,1,3],[2,12,4],[2,12,1],[19,0,4],[19,0,0],[19,0,1],[19,9,2],[19,9,1],[19,3,1],[19,15,2],[19,15,0],[19,15,1],[19,3,1],[19,14,2],[19,14,1],[19,6,1],[16,8,3],[16,9,1],[16,3,3],[16,3,3],[16,15,0],[16,15,0],[16,4,3],[16,4,3],[16,4,3],[17,8,1],[17,9,2],[17,3,0],[17,3,0],[17,15,3],[17,15,3],[17,4,0],[17,4,4],[17,4,1],[13,8,0],[13,8,2],[13,8,3],[13,9,3],[13,9,3],[13,0,3],[13,10,0],[13,10,0],[13,1,4],[13,1,2],[13,12,2],[13,12,0],[13,2,3],[13,2,1],[13,2,3],[7,8,2],[7,8,2],[7,8,1],[7,9,2],[7,3,0],[7,3,0],[7,15,4],[7,15,2],[7,4,2],[7,16,1],[7,16,1],[7,16,1],[5,8,3],[5,8,2],[5,8,2],[5,8,3],[5,9,1],[5,3,3],[5,3,3],[5,15,0],[5,15,0],[5,4,3],[5,4,3],[5,17,4],[5,17,1],[20,8,4],[20,8,1],[20,8,1],[20,9,2],[20,3,0],[20,3,0],[20,15,3],[20,15,3],[20,4,0],[20,4,1],[20,16,2],[20,16,1],[20,7,1],[18,8,4],[18,8,1],[18,8,3],[18,9,1],[18,3,3],[18,3,3],[18,15,0],[18,15,0],[18,4,3],[18,4,3],[18,17,0],[18,17,0],[18,5,3],[18,5,3],[18,5,3],[8,9,3],[8,3,1],[8,3,1],[8,14,2],[8,14,1],[8,6,3],[8,6,3],[8,19,0],[8,19,0],[8,7,3],[8,7,3],[8,20,4],[8,20,1]],"trips":[{"x":10,"end":5,"loops":0,"role":"edge"},{"x":1,"end":9,"loops":0,"role":"corner"},{"x":15,"end":11,"loops":0,"role":"edge"},{"x":14,"end":20,"loops":0,"role":"edge"},{"x":11,"end":29,"loops":0,"role":"edge"},{"x":12,"end":37,"loops":0,"role":"edge"},{"x":6,"end":48,"loops":0,"role":"corner"},{"x":4,"end":54,"loops":1,"role":"corner"},{"x":2,"end":62,"loops":1,"role":"corner"},{"x":19,"end":75,"loops":1,"role":"edge"},{"x":16,"end":84,"loops":1,"role":"edge"},{"x":17,"end":93,"loops":1,"role":"edge"},{"x":13,"end":108,"loops":1,"role":"edge"},{"x":7,"end":120,"loops":2,"role":"corner"},{"x":5,"end":133,"loops":3,"role":"corner"},{"x":20,"end":146,"loops":3,"role":"edge"},{"x":18,"end":161,"loops":3,"role":"edge"},{"x":8,"end":174,"loops":4,"role":"corner"}],"E1":[0,-6.112363595139552e-16,5.505527681884694],"E2":[0,4.924293659480406,2.462146829740204]};
+  var MOVES = DATA.moves, N = MOVES.length, NCELL = DATA.bundle.length, SLOTS = DATA.slots;
+  var COL = { corner: 0x2B4A73, edge: 0x3F9A93, wait: 0xB4BCC1 };
+  var stage = document.getElementById('stage');
+  var statusText = document.getElementById('statusText');
+  var playBtn = document.getElementById('play'), resetBtn = document.getElementById('reset'), skipBtn = document.getElementById('skip'), ghostBtn = document.getElementById('ghost');
+  var speedSel = document.getElementById('speed'), bar = document.getElementById('bar');
+  var stepLabel = document.getElementById('stepLabel'), cellLabel = document.getElementById('cellLabel'), loopCount = document.getElementById('loopCount');
+  var pips = document.getElementById('pips').children;
+  function say(t) { statusText.textContent = t; }
+
+  if (!window.THREE) { say('The 3D library did not load, so the model cannot be drawn. Reload the page to try again.'); return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (err) { say('This browser cannot draw 3D graphics (WebGL is off), so the model cannot be shown.'); return; }
+
+  function freshState() { return { mods: DATA.bundle.map(function (m) { return { R: m.R.slice(), t: m.t.slice() }; }) }; }
+  var st = freshState();
+  var pos = 0, done = [], playing = false, dir = 1, anim = null, dirty = true, ghostOn = false;
+
+  /* When is each cell in its final place, and which cells make up each rhombus? */
+  var placedAt = [], i;
+  for (i = 0; i < NCELL; i++) placedAt.push(0);
+  DATA.trips.forEach(function (t) { placedAt[t.x] = t.end; });
+  function slotAt(a, b) { for (var k = 0; k < SLOTS.length; k++) if (Math.abs(SLOTS[k].ij[0] - a) < 1e-9 && Math.abs(SLOTS[k].ij[1] - b) < 1e-9) return k; return -1; }
+  var rhombi = [];
+  [0, 1].forEach(function (a) { [0, 1].forEach(function (b) {
+    rhombi.push({ a: a, b: b, cells: [slotAt(a, b), slotAt(a + 1, b), slotAt(a + 1, b + 1), slotAt(a, b + 1), slotAt(a + 0.5, b), slotAt(a + 0.5, b + 1), slotAt(a, b + 0.5), slotAt(a + 1, b + 0.5)] });
+  }); });
+  function isPlaced(x) { return pos >= placedAt[x]; }
+  function closedLoops() { return rhombi.filter(function (r) { return r.cells.every(isPlaced); }).length; }
+
+  /* Scene */
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(30, 1, 0.5, 900);
+  camera.up.set(0, 0, 1);
+  scene.add(camera);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6f7a80, 0.78));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.5);
+  sun.position.set(-0.5, 0.9, 1);
+  camera.add(sun);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  var canvas = renderer.domElement;
+  canvas.setAttribute('aria-label', '3D view of 21 dodecahedral cells assembling into a flat frame. Drag to orbit, scroll to zoom.');
+
+  var bodyGeo = (function () {
+    var p = [];
+    C.F.forEach(function (f) { for (var k = 1; k < 4; k++) [f[0], f[k], f[k + 1]].forEach(function (v) { p.push(C.V[v][0], C.V[v][1], C.V[v][2]); }); });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.computeVertexNormals();
+    return g;
+  })();
+  var edgeGeo = (function () {
+    var p = [];
+    C.EDGES.forEach(function (e) { e.forEach(function (v) { p.push(C.V[v][0] * 1.002, C.V[v][1] * 1.002, C.V[v][2] * 1.002); }); });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    return g;
+  })();
+  var edgeMat = new THREE.LineBasicMaterial({ color: 0x0E1A22, transparent: true, opacity: 0.55 });
+  function poseMatrix(obj, R, t) {
+    obj.matrix.set(R[0], R[1], R[2], t[0], R[3], R[4], R[5], t[1], R[6], R[7], R[8], t[2], 0, 0, 0, 1);
+    obj.matrixWorldNeedsUpdate = true;
+  }
+  var meshes = st.mods.map(function () {
+    var mesh = new THREE.Mesh(bodyGeo, new THREE.MeshLambertMaterial({ color: COL.wait }));
+    mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  function syncAll() { st.mods.forEach(function (m, id) { poseMatrix(meshes[id], m.R, m.t); }); dirty = true; }
+  function recolour() { meshes.forEach(function (mesh, id) { mesh.material.color.setHex(isPlaced(id) ? COL[SLOTS[id].role] : COL.wait); }); }
+
+  /* The frame at 4 x 4, shown as faint cells around the real ones. */
+  var E1 = DATA.E1, E2 = DATA.E2, cornerR = DATA.bundle[0].R;
+  function gridPoint(a, b) { return C.add(C.scl(E1, a), C.scl(E2, b)); }
+  var ghostGroup = new THREE.Group();
+  ghostGroup.visible = false;
+  scene.add(ghostGroup);
+  (function buildGhost() {
+    var mat = new THREE.MeshLambertMaterial({ color: 0x7F8C95, transparent: true, opacity: 0.2, depthWrite: false });
+    var f1 = C.faceToward({ R: cornerR }, C.nrm(E1)), f2 = C.faceToward({ R: cornerR }, C.nrm(E2)), a, b;
+    function add(pose, inside) {
+      if (inside) return;
+      var mesh = new THREE.Mesh(bodyGeo, mat);
+      mesh.matrixAutoUpdate = false;
+      poseMatrix(mesh, pose.R, pose.t);
+      ghostGroup.add(mesh);
+    }
+    for (a = 0; a <= 4; a++) for (b = 0; b <= 4; b++) {
+      var corner = { R: cornerR, t: gridPoint(a, b) };
+      add(corner, a <= 2 && b <= 2);
+      if (a < 4) add(C.attachPose(corner, f1), a < 2 && b <= 2);
+      if (b < 4) add(C.attachPose(corner, f2), a <= 2 && b < 2);
+    }
+  })();
+
+  /* Shaded panels: one per rhombus, shown once its loop of eight cells is closed. */
+  var panelMat = new THREE.MeshBasicMaterial({ color: 0xFF5A1F, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+  rhombi.forEach(function (r) {
+    var c = [gridPoint(r.a, r.b), gridPoint(r.a + 1, r.b), gridPoint(r.a + 1, r.b + 1), gridPoint(r.a, r.b + 1)];
+    var mid = C.scl(C.add(C.add(c[0], c[1]), C.add(c[2], c[3])), 0.25);
+    var q = c.map(function (p) { return C.add(mid, C.scl(C.sub(p, mid), 0.8)); });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([].concat(q[0], q[1], q[2], q[0], q[2], q[3]), 3));
+    r.panel = new THREE.Mesh(g, panelMat);
+    r.panel.visible = false;
+    scene.add(r.panel);
+  });
+
+  /* Hinge marker: a bright rod along the edge being pivoted on. */
+  var hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, C.EDGE * 1.04, 10), new THREE.MeshBasicMaterial({ color: 0xFF5A1F }));
+  hinge.visible = false;
+  scene.add(hinge);
+  function showHinge(m) {
+    hinge.visible = !!m;
+    if (!m) return;
+    hinge.position.set((m.A[0] + m.B[0]) / 2, (m.A[1] + m.B[1]) / 2, (m.A[2] + m.B[2]) / 2);
+    hinge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(m.u[0], m.u[1], m.u[2]));
+  }
+
+  /* Camera: orbit around the middle of whatever is on show. */
+  var normal = C.nrm(C.cross(E1, E2));
+  var view = { az: Math.atan2(normal[1], normal[0]) + 0.55, pol: 1.32, r: 60, base: 60, target: new THREE.Vector3(), zoomed: false };
+  function frameView() {
+    var n = ghostOn ? 4 : 2, c = gridPoint(n / 2, n / 2), half = C.len(gridPoint(n / 2, n / 2)) + (ghostOn ? 6 : 5.5);
+    view.target.set(c[0], c[1], c[2]);
+    view.base = half / Math.sin(15 * Math.PI / 180) * 0.98;
+  }
+  function placeCamera() {
+    var s = Math.sin(view.pol);
+    camera.position.set(view.target.x + view.r * s * Math.cos(view.az), view.target.y + view.r * s * Math.sin(view.az), view.target.z + view.r * Math.cos(view.pol));
+    camera.lookAt(view.target);
+    dirty = true;
+  }
+  function resize() {
+    var w = stage.clientWidth || 640, h = stage.clientHeight || 420;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!view.zoomed) view.r = view.base / Math.min(1, camera.aspect * 1.15);
+    placeCamera();
+  }
+  function applyTheme() {
+    var c = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || '#E2E7E5';
+    renderer.setClearColor(new THREE.Color(c), 1);
+    dirty = true;
+  }
+
+  /* One move at a time. */
+  function ease(f) { return f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2; }
+  function isRoll(m) { return Math.abs(m.th) > 0.5; }
+  function describe(m) {
+    var deg = (Math.abs(m.th) * 180 / Math.PI).toFixed(2);
+    return isRoll(m) ? 'Cell ' + (m.x + 1) + ' rolls ' + deg + '° on a shared edge' : 'Cell ' + (m.x + 1) + ' hands over to the next cell, ' + deg + '°';
+  }
+  function startAnim(m, reverse, after) {
+    var speed = parseFloat(speedSel.value) || 2;
+    anim = { m: m, reverse: reverse, start: performance.now(), dur: (isRoll(m) ? 760 : 330) / speed, after: after };
+    showHinge(m);
+    meshes[m.x].material.emissive.setHex(0x2A1206);
+    say(describe(m));
+    refresh();
+  }
+  function frame(now) {
+    if (anim) {
+      var f = Math.min(1, (now - anim.start) / anim.dur), e = ease(f) * (anim.reverse ? -1 : 1);
+      C.posedAt(st, anim.m, e).forEach(function (p) { poseMatrix(meshes[p.id], p.R, p.t); });
+      dirty = true;
+      if (f >= 1) {
+        var a = anim; anim = null;
+        C.commit(st, a.m, a.reverse ? -1 : 1);
+        meshes[a.m.x].material.emissive.setHex(0x000000);
+        showHinge(null); syncAll();
+        a.after();
+      }
+    }
+    if (dirty) { renderer.render(scene, camera); dirty = false; }
+    requestAnimationFrame(frame);
+  }
+  function nextMove() {
+    var s = MOVES[pos];
+    return C.hingeMove(st, C.contacts(st), s[0], s[1], s[2]);
+  }
+  function restText() {
+    if (pos === 0) return 'Launch bundle: ' + NCELL + ' cells, no closed loops yet.';
+    if (pos === N) return 'Frame complete: 4 closed loops, every cell held by at least two neighbours.';
+    return 'Paused at move ' + pos + ' of ' + N + '.';
+  }
+  function run() {
+    if (!playing) { say(restText()); refresh(); return; }
+    if (dir > 0 && pos < N) {
+      var m = nextMove();
+      if (!m) { playing = false; say('The plan no longer fits this shape. Press Reset.'); refresh(); return; }
+      startAnim(m, false, function () { done[pos] = m; pos++; run(); });
+    } else if (dir < 0 && pos > 0) {
+      startAnim(done[pos - 1], true, function () { pos--; run(); });
+    } else {
+      playing = false; dir = pos === N ? -1 : 1;
+      say(restText()); refresh();
+    }
+  }
+  function refresh() {
+    var loops = closedLoops(), placed = 0, k;
+    for (k = 0; k < NCELL; k++) if (isPlaced(k)) placed++;
+    recolour();
+    rhombi.forEach(function (r) { r.panel.visible = r.cells.every(isPlaced); });
+    bar.style.width = (100 * pos / N) + '%';
+    stepLabel.textContent = 'Move ' + pos + ' of ' + N;
+    cellLabel.textContent = placed + ' of ' + NCELL + ' cells placed';
+    loopCount.textContent = loops + ' / 4';
+    for (k = 0; k < pips.length; k++) pips[k].className = k < loops ? 'on' : '';
+    playBtn.textContent = playing ? 'Pause' : pos === 0 ? 'Assemble the frame' : pos === N ? 'Take it apart again' : dir > 0 ? 'Continue assembling' : 'Continue taking apart';
+    skipBtn.disabled = playing || !!anim || pos === N;
+    dirty = true;
+  }
+  playBtn.addEventListener('click', function () {
+    if (playing) { playing = false; refresh(); return; }
+    if (pos === 0) dir = 1; else if (pos === N) dir = -1;
+    playing = true;
+    if (!anim) run(); else refresh();
+  });
+  skipBtn.addEventListener('click', function () {
+    if (anim || playing) return;
+    while (pos < N) {
+      var m = nextMove();
+      if (!m) { say('The plan no longer fits this shape. Press Reset.'); break; }
+      C.commit(st, m, 1); done[pos] = m; pos++;
+    }
+    dir = -1; syncAll(); say(restText()); refresh();
+  });
+  resetBtn.addEventListener('click', function () {
+    if (anim) { meshes[anim.m.x].material.emissive.setHex(0x000000); anim = null; }
+    showHinge(null);
+    playing = false; pos = 0; done = []; dir = 1;
+    st = freshState(); syncAll(); say(restText()); refresh();
+  });
+  ghostBtn.addEventListener('click', function () {
+    ghostOn = !ghostOn;
+    ghostGroup.visible = ghostOn;
+    ghostBtn.setAttribute('aria-pressed', ghostOn ? 'true' : 'false');
+    ghostBtn.textContent = ghostOn ? 'Back to the 2 × 2 frame' : 'Show a 4 × 4 frame, 65 cells';
+    view.zoomed = false;
+    frameView(); resize();
+  });
+
+  /* Pointer: drag to orbit, pinch or scroll to zoom. */
+  var pointers = {}, pinch = 0;
+  function count() { return Object.keys(pointers).length; }
+  function spread() { var k = Object.keys(pointers), a = pointers[k[0]], b = pointers[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+  canvas.addEventListener('pointerdown', function (ev) {
+    pointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+    if (count() === 2) pinch = spread();
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    var p = pointers[ev.pointerId];
+    if (!p) return;
+    var dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+    p.x = ev.clientX; p.y = ev.clientY;
+    if (count() === 2) {
+      var d = spread();
+      if (pinch > 0 && d > 0) { view.r = Math.min(260, Math.max(22, view.r * pinch / d)); view.zoomed = true; placeCamera(); }
+      pinch = d;
+      return;
+    }
+    view.az -= dx * 0.008;
+    view.pol = Math.min(3.0, Math.max(0.14, view.pol - dy * 0.008));
+    placeCamera();
+  });
+  function release(ev) { delete pointers[ev.pointerId]; if (!count()) canvas.classList.remove('dragging'); }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    view.r = Math.min(260, Math.max(22, view.r * Math.exp(ev.deltaY * 0.0012)));
+    view.zoomed = true;
+    placeCamera();
+  }, { passive: false });
+
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+  }
+  if (window.MutationObserver) new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  applyTheme(); syncAll(); frameView(); resize(); refresh();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

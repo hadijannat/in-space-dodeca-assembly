@@ -1,0 +1,360 @@
+% references.bib - sources for the in-space dodecahedral assembly concept.
+%
+% STATUS OF EACH ENTRY. Entries were compiled from literature search results, not from the publishers' own pages.
+% Run `node proofs/check-citations.js` (needs network) to look every DOI up on Crossref and compare title and
+% first author. Entries carrying a `note` that starts with UNVERIFIED have no machine-checkable identifier or
+% have details that must be confirmed against the primary document before you cite them in a paper.
+% The `evidence_role` field says what the source is used for here; it is not part of the publication record.
+
+% ---------------------------------------------------------------- modular and pivoting robots
+@article{yim2001proteo,
+  author  = {Yim, Mark and Zhang, Ying and Lamping, John and Mao, Eric},
+  title   = {Distributed Control for 3{D} Metamorphosis},
+  journal = {Autonomous Robots},
+  volume  = {10},
+  number  = {1},
+  pages   = {41--56},
+  year    = {2001},
+  doi     = {10.1023/A:1026544419097},
+  evidence_role = {rhombic dodecahedron modules that reconfigure by rotating about shared edges}
+}
+
+@article{yim2007msrr,
+  author  = {Yim, Mark and Shen, Wei-Min and Salemi, Behnam and Rus, Daniela and Moll, Mark and Lipson, Hod and Klavins, Eric and Chirikjian, Gregory S.},
+  title   = {Modular Self-Reconfigurable Robot Systems [Grand Challenges of Robotics]},
+  journal = {IEEE Robotics \& Automation Magazine},
+  volume  = {14},
+  number  = {1},
+  pages   = {43--52},
+  year    = {2007},
+  doi     = {10.1109/MRA.2007.339623},
+  evidence_role = {survey and taxonomy of modular self-reconfigurable robots}
+}
+
+@article{fitch2008mmm,
+  author  = {Fitch, Robert and Butler, Zack},
+  title   = {Million Module March: Scalable Locomotion for Large Self-Reconfiguring Robots},
+  journal = {The International Journal of Robotics Research},
+  volume  = {27},
+  number  = {3--4},
+  pages   = {331--343},
+  year    = {2008},
+  doi     = {10.1177/0278364907085097},
+  evidence_role = {scalable locomotion by modules moving over a lattice of other modules}
+}
+
+@inproceedings{gilpin2010pebbles,
+  author    = {Gilpin, Kyle and Knaian, Ara and Rus, Daniela},
+  title     = {Robot Pebbles: One Centimeter Modules for Programmable Matter through Self-Disassembly},
+  booktitle = {Proceedings of the IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2010},
+  doi       = {10.1109/ROBOT.2010.5509817},
+  evidence_role = {electropermanent magnets as zero-holding-power connectors}
+}
+
+@phdthesis{knaian2010epm,
+  author = {Knaian, Ara Nerses},
+  title  = {Electropermanent Magnetic Connectors and Actuators: Devices and Their Application in Programmable Matter},
+  school = {Massachusetts Institute of Technology},
+  year   = {2010},
+  note   = {UNVERIFIED: thesis, no DOI. Confirm the handle in MIT DSpace.},
+  evidence_role = {design theory of electropermanent magnets: strong hold, power needed only to switch}
+}
+
+@inproceedings{davey2012smores,
+  author    = {Davey, Jay and Kwok, Ngai and Yim, Mark},
+  title     = {Emulating Self-Reconfigurable Robots -- Design of the {SMORES} System},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {4464--4469},
+  year      = {2012},
+  doi       = {10.1109/IROS.2012.6385845},
+  evidence_role = {genderless face connection and self-reconfiguration}
+}
+
+@inproceedings{tosun2016epface,
+  author    = {Tosun, Tarik and Davey, Jay and Liu, Chao and Yim, Mark},
+  title     = {Design and Characterization of the {EP-Face} Connector},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {45--51},
+  year      = {2016},
+  doi       = {10.1109/IROS.2016.7759033},
+  evidence_role = {electropermanent face connector characterised for force and power}
+}
+
+@inproceedings{romanishin2013mblocks,
+  author    = {Romanishin, John W. and Gilpin, Kyle and Rus, Daniela},
+  title     = {M-Blocks: Momentum-driven, Magnetic Modular Robots},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  year      = {2013},
+  doi       = {10.1109/IROS.2013.6696971},
+  evidence_role = {cubes that pivot on a shared edge; flywheel as the drive}
+}
+
+@inproceedings{romanishin2015mblocks3d,
+  author    = {Romanishin, John W. and Gilpin, Kyle and Claici, Sebastian and Rus, Daniela},
+  title     = {{3D} M-Blocks: Self-reconfiguring Robots Capable of Locomotion via Pivoting in Three Dimensions},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2015},
+  doi       = {10.1109/ICRA.2015.7139450},
+  evidence_role = {pivoting in three dimensions on edge hinges}
+}
+
+@inproceedings{sung2015pivoting,
+  author    = {Sung, Cynthia and Bern, James and Romanishin, John and Rus, Daniela},
+  title     = {Reconfiguration Planning for Pivoting Cube Modular Robots},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {1933--1940},
+  year      = {2015},
+  doi       = {10.1109/ICRA.2015.7139451},
+  evidence_role = {planning with pivot moves and collision/connectivity constraints}
+}
+
+@inproceedings{romanishin2019mblocks2,
+  author    = {Romanishin, John W. and Mamish, John and Rus, Daniela},
+  title     = {Decentralized Control for {3D} M-Blocks for Path Following, Line Formation, and Light Gradient Aggregation},
+  booktitle = {IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  pages     = {4862--4868},
+  year      = {2019},
+  doi       = {10.1109/IROS40897.2019.8967810},
+  evidence_role = {decentralised control of pivoting modules}
+}
+
+@article{piranda2018catoms,
+  author  = {Piranda, Beno{\^i}t and Bourgeois, Julien},
+  title   = {Designing a Quasi-Spherical Module for a Huge Modular Robot to Create Programmable Matter},
+  journal = {Autonomous Robots},
+  volume  = {42},
+  pages   = {1619--1633},
+  year    = {2018},
+  doi     = {10.1007/s10514-018-9710-0},
+  evidence_role = {rolling modules that move by rotating over neighbours}
+}
+
+@article{akitaya2021musketeers,
+  author  = {Akitaya, Hugo A. and Arkin, Esther M. and Damian, Mirela and Demaine, Erik D. and Dujmovi{\'c}, Vida and Flatland, Robin Y. and Korman, Matias and Palop, Bel{\'e}n and Parada, Irene and van Renssen, Andr{\'e} and Sacrist{\'a}n, Vera},
+  title   = {Universal Reconfiguration of Facet-Connected Modular Robots by Pivots: The {$O(1)$} Musketeers},
+  journal = {Algorithmica},
+  year    = {2021},
+  doi     = {10.1007/s00453-020-00784-6},
+  evidence_role = {reconfiguration by pivots is universal for facet-connected modules under stated conditions}
+}
+
+@inproceedings{nisser2022electrovoxel,
+  author    = {Nisser, Martin and Cheng, Leon and Makaram, Yashaswini and Suzuki, Ryo and Mueller, Stefanie},
+  title     = {{ElectroVoxel}: Electromagnetically Actuated Pivoting for Scalable Modular Self-Reconfigurable Robots},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2022},
+  doi       = {10.1109/ICRA46639.2022.9811746},
+  evidence_role = {temporary hinge by switching electromagnets; tested on an air table and in a parabolic flight}
+}
+
+@article{belke2023mori3,
+  author  = {Belke, Christoph H. and Holdcroft, Kevin and Sigrist, Alexander and Paik, Jamie},
+  title   = {Morphological Flexibility in Robotic Systems through Physical Polygon Meshing},
+  journal = {Nature Machine Intelligence},
+  volume  = {5},
+  pages   = {669--675},
+  year    = {2023},
+  doi     = {10.1038/s42256-023-00676-8},
+  evidence_role = {modules that share edges and change shape; stated space applications}
+}
+
+% ---------------------------------------------------------------- in-space assembly programmes and hardware
+@article{underwood2015aarest,
+  author  = {Underwood, Craig and Pellegrino, Sergio and Lappas, Vaios J. and Bridges, Chris P. and Baker, John},
+  title   = {Using {CubeSat}/Micro-Satellite Technology to Demonstrate the Autonomous Assembly of a Reconfigurable Space Telescope ({AAReST})},
+  journal = {Acta Astronautica},
+  volume  = {114},
+  pages   = {112--122},
+  year    = {2015},
+  doi     = {10.1016/j.actaastro.2015.04.008},
+  evidence_role = {in-space assembly of segments by small spacecraft}
+}
+
+@inproceedings{belvin2016isa,
+  author    = {Belvin, W. Keith and Doggett, William R. and Watson, Judith J. and Dorsey, John T. and Warren, Jay E. and Jones, Thomas C. and Komendera, Erik E. and Mann, Troy and Bowman, Lynn M.},
+  title     = {In-Space Structural Assembly: Applications and Technology},
+  booktitle = {AIAA SciTech Forum, 3rd AIAA Spacecraft Structures Conference},
+  year      = {2016},
+  doi       = {10.2514/6.2016-2163},
+  evidence_role = {NASA Langley assessment of in-space structural assembly}
+}
+
+@inproceedings{ekblaw2019tesserae,
+  author    = {Ekblaw, Ariel and Paradiso, Joseph},
+  title     = {Self-Assembling Space Habitats: {TESSERAE} Design and Mission Architecture},
+  booktitle = {IEEE Aerospace Conference},
+  year      = {2019},
+  doi       = {10.1109/AERO.2019.8742122},
+  evidence_role = {free-floating tiles that self-assemble; electropermanent magnets}
+}
+
+@article{ekblaw2022tesserae,
+  author  = {Ekblaw, Ariel},
+  title   = {Space Architecture in Microgravity: {TESSERAE} Project for Large Scale Space Structures},
+  journal = {Technology|Architecture + Design},
+  year    = {2022},
+  doi     = {10.1080/24751448.2022.2116225},
+  evidence_role = {flight tests of self-assembling structures in microgravity}
+}
+
+@misc{mukherjee2019isat,
+  author = {Mukherjee, Rudranarayan and Siegler, Nicholas and Thronson, Harley},
+  title  = {The in-Space Assembled Telescope ({iSAT}) study},
+  year   = {2019},
+  note   = {UNVERIFIED: no identifier. Author list and venue come from a search summary; confirm against the NASA technical report before citing.},
+  evidence_role = {NASA study of assembling a large telescope in orbit}
+}
+
+@article{gregg2024armadas,
+  author  = {Gregg, Christine E. and Catanoso, Damiana and Formoso, Olivia Irene B. and Kostitsyna, Irina and Ochalek, Megan E. and Olatunde, Taiwo J. and Park, In Won and Sebastianelli, Frank M. and Taylor, Elizabeth M. and Trinh, Greenfield T. and Cheung, Kenneth C.},
+  title   = {Ultralight, Strong, and Self-Reprogrammable Mechanical Metamaterials},
+  journal = {Science Robotics},
+  volume  = {9},
+  number  = {86},
+  pages   = {eadi2746},
+  year    = {2024},
+  doi     = {10.1126/scirobotics.adi2746},
+  evidence_role = {NASA ARMADAS lattice voxels assembled by relative robots that walk on the lattice}
+}
+
+@incollection{letier2023hotdock,
+  author    = {Letier, Pierre and Deremetz, Mathieu and Gancet, J{\'e}r{\'e}mi and Grunwald, Gerhard and Roa Garz{\'o}n, M{\'a}ximo A. and Brunner, Bernhard and Yan, Xiu-Tian},
+  title     = {{HOTDOCK} and the {MOSAR} Walking Manipulator, Technologies for Modular Spacecraft Assembly and Reconfiguration},
+  booktitle = {Space Robotics: The State of the Art and Future Trends},
+  publisher = {Springer},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-39214-6_22},
+  note      = {Author list and title from a search summary; chapter pages not recorded.},
+  evidence_role = {standard androgynous interface carrying structure, power and data; walking manipulator}
+}
+
+@inproceedings{kreisel2021issi,
+  author    = {Kreisel, Joerg and Schervan, Thomas A. and Wingo, Dennis R.},
+  title     = {A Fully-Modular Coupling Kit Enabling {OSAM}, Exploration and Beyond: {iSSI} -- The Intelligent Space System Interface by {iBOSS}},
+  booktitle = {AIAA ASCEND},
+  year      = {2021},
+  doi       = {10.2514/6.2021-4187},
+  evidence_role = {modular coupling carrying mechanical, power, data and thermal connection}
+}
+
+@inproceedings{kreisel2023issi,
+  author    = {Kreisel, Joerg and Schervan, Thomas A. and Kwast, Steven L. and Wingo, Dennis R. and Barnhart, David},
+  title     = {The i{SSI} (intelligent Space System Interface) Modular Coupling Supporting Modular Architectures and {ISAM} Development Across the Board},
+  booktitle = {AIAA ASCEND},
+  year      = {2023},
+  doi       = {10.2514/6.2023-4702},
+  evidence_role = {flight qualification and ISS demonstration of the coupling}
+}
+
+@misc{sirom2016h2020,
+  author = {{SENER Aeroespacial} and {PERASPERA OG5 consortium}},
+  title  = {{SIROM}: Standard Interface for Robotic Manipulation of Payloads in Future Space Missions},
+  year   = {2016},
+  doi    = {10.3030/730035},
+  note   = {EU Horizon 2020 grant agreement 730035 (CORDIS project record, not a paper). Project dates per search summary.},
+  evidence_role = {androgynous latch with guide petals, power and data transfer}
+}
+
+% ---------------------------------------------------------------- policy and standards
+@techreport{ostp2022isam,
+  author      = {{National Science and Technology Council}},
+  title       = {In-Space Servicing, Assembly, and Manufacturing National Strategy},
+  institution = {Office of Science and Technology Policy, United States},
+  year        = {2022},
+  note        = {UNVERIFIED: issuing body and date from a search summary; confirm on whitehouse.gov.},
+  evidence_role = {policy context for in-space assembly}
+}
+
+@manual{nasastd5017b,
+  author       = {{NASA}},
+  title        = {{NASA-STD-5017B}: Design and Development Requirements for Mechanisms},
+  organization = {National Aeronautics and Space Administration},
+  year         = {2022},
+  note         = {UNVERIFIED: revision letter and date from a search summary; confirm on standards.nasa.gov.},
+  evidence_role = {status indication, margins and redundancy rules for flight mechanisms}
+}
+
+@manual{ecss3301c,
+  author       = {{ECSS}},
+  title        = {{ECSS-E-ST-33-01C} Rev.\,2: Space Engineering -- Mechanisms},
+  organization = {European Cooperation for Space Standardization},
+  year         = {2019},
+  note         = {UNVERIFIED: revision and date from a search summary; confirm on ecss.nl.},
+  evidence_role = {European requirements for space mechanisms}
+}
+
+@manual{idss2015revd,
+  author       = {{ISS Multilateral Coordination Board}},
+  title        = {International Docking System Standard ({IDSS}) Interface Definition Document, Revision {D}},
+  organization = {NASA},
+  note         = {UNVERIFIED: year not recorded; confirm on the NASA IDSS page.},
+  evidence_role = {androgynous docking interface with soft and hard capture}
+}
+
+@manual{iso24330,
+  author       = {{ISO}},
+  title        = {{ISO 24330:2022}: Space systems -- Rendezvous and proximity operations ({RPO}) and on-orbit servicing ({OOS}) -- Programmatic principles and practices},
+  organization = {International Organization for Standardization},
+  year         = {2022},
+  note         = {UNVERIFIED: title wording from a search summary; confirm on iso.org.},
+  evidence_role = {programmatic principles for proximity operations and servicing}
+}
+
+% ---------------------------------------------------------------- engineering and mathematics background
+@article{slocum2010kinematic,
+  author  = {Slocum, Alexander H.},
+  title   = {Kinematic Couplings: A Review of Design Principles and Applications},
+  journal = {International Journal of Machine Tools and Manufacture},
+  volume  = {50},
+  number  = {4},
+  pages   = {310--327},
+  year    = {2010},
+  doi     = {10.1016/j.ijmachtools.2009.10.006},
+  evidence_role = {repeatable positioning of mating parts without over-constraint}
+}
+
+@article{singer1990shaping,
+  author  = {Singer, Neil C. and Seering, Warren P.},
+  title   = {Preshaping Command Inputs to Reduce System Vibration},
+  journal = {Journal of Dynamic Systems, Measurement, and Control},
+  volume  = {112},
+  number  = {1},
+  pages   = {76--82},
+  year    = {1990},
+  doi     = {10.1115/1.2894142},
+  evidence_role = {command shaping for rest-to-rest moves of flexible systems}
+}
+
+@article{tarjan1972dfs,
+  author  = {Tarjan, Robert},
+  title   = {Depth-First Search and Linear Graph Algorithms},
+  journal = {SIAM Journal on Computing},
+  volume  = {1},
+  number  = {2},
+  pages   = {146--160},
+  year    = {1972},
+  doi     = {10.1137/0201010},
+  evidence_role = {linear-time articulation points used by the connectivity check}
+}
+
+@book{coxeter1973polytopes,
+  author    = {Coxeter, H. S. M.},
+  title     = {Regular Polytopes},
+  edition   = {3},
+  publisher = {Dover Publications},
+  year      = {1973},
+  isbn      = {978-0-486-61480-9},
+  evidence_role = {dihedral angles and metric relations of the regular dodecahedron}
+}
+
+@article{torquato2009platonic,
+  author  = {Torquato, Salvatore and Jiao, Yang},
+  title   = {Dense Packings of the {Platonic} and {Archimedean} Solids},
+  journal = {Nature},
+  volume  = {460},
+  pages   = {876--879},
+  year    = {2009},
+  doi     = {10.1038/nature08239},
+  evidence_role = {the regular dodecahedron does not tile space, so closed structures need a different argument}
+}
